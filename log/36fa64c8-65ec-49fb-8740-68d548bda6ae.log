@@ -1,0 +1,15 @@
+Parameter Received : 
+---------------------------------------
+reportType = report_job_description_request
+organizationId = null
+reportManagerId = 36fa64c8-65ec-49fb-8740-68d548bda6ae
+endDate = 2025-11-30
+locationId = null
+positionLevelId = null
+reportExtension = xlsx
+is_report_hc = 1
+employeeNo = null
+startDate = 2025-11-01
+---------------------------------------
+Begin Generate Report : Report Job HR Document
+Finish Generate Report : Report Job HR Document

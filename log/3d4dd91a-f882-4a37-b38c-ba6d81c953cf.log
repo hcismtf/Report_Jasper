@@ -1,0 +1,126 @@
+Parameter Received : 
+---------------------------------------
+reportType = report_job_description_request
+reportManagerId = 3d4dd91a-f882-4a37-b38c-ba6d81c953cf
+positionLevel = null
+endDate = 2025-09-30
+reportExtension = xlsx
+jobTitleGroup = null
+is_report_hc = 1
+startDate = 2025-09-01
+organizationGroupId = null
+---------------------------------------
+Begin Generate Report : Report Job Description Request
+Error : PreparedStatementCallback; bad SQL grammar [SELECT 
+	hemp.name AS employeeNip, 
+	he.name AS employeeName, 
+	hp.`name` AS positionName, 
+	ho.`name` AS organizationName, 
+	hwl.`name` AS worklocationName, 
+	har.`request_no` AS requestNo, 
+	hrct.`description` AS requestType, 
+	DATE_FORMAT(har.`request_date`, '%d %M %Y %H:%i:%S') AS requestDate, 
+	CONCAT(hemp_app.`name`,' - ',he_app.name) AS requestorName, 
+	wda.`status` AS status, 
+	CONCAT(`current_approval_level`,' of ',`approval_level`)  AS pendingApprovalLevel, 
+	f_get_npk_empname(wdad.`approver_employee_id`) AS pendingApproval, 
+	har.remark AS remark, 
+	wdad.`action_note` AS approvalNote, 
+	CONCAT(hemp_action.name, ' - ' ,he_action.name) AS actionByEmployeeName 
+FROM 
+	hr_employee he 
+	JOIN hr_employment hemp ON hemp.`employee_id` = he.id 
+	JOIN hr_assignment ha ON hemp.id = ha.`employment_id` AND CURRENT_DATE BETWEEN ha.start_date AND ha.end_date AND ha.`primary_flag` = TRUE
+	LEFT JOIN `hr_position` hp ON ha.`position_id` = hp.`id`
+	LEFT JOIN `hr_organization` ho ON ho.id = hp.`organization_id`
+	LEFT JOIN `hr_work_location` hwl ON hwl.id = ha.location_id
+	JOIN `hr_document_request` har ON har.`employment_id` = hemp.`id`
+	JOIN `wf_data_approval` wda ON wda.`object_ref_id` = har.id AND wda.`module` = 'HR Document'
+	LEFT JOIN `wf_data_approval_detail` wdad ON wdad.`data_approval_id` = wda.`id` AND wdad.`level` = wda.`current_approval_level`
+	LEFT JOIN hr_employee he_app ON wda.`emp_request` = he_app.`id`
+	LEFT JOIN `hr_employment` hemp_app ON he_app.id = hemp_app.`employee_id`
+	LEFT JOIN hr_employee he_action ON wdad.`action_by_employee_id` = he_action.`id`
+	LEFT JOIN hr_employment hemp_action ON he_action.id = hemp_action.`employee_id`
+ORDER BY hemp.name;
+]
+org.springframework.jdbc.BadSqlGrammarException: PreparedStatementCallback; bad SQL grammar [SELECT 
+	hemp.name AS employeeNip, 
+	he.name AS employeeName, 
+	hp.`name` AS positionName, 
+	ho.`name` AS organizationName, 
+	hwl.`name` AS worklocationName, 
+	har.`request_no` AS requestNo, 
+	hrct.`description` AS requestType, 
+	DATE_FORMAT(har.`request_date`, '%d %M %Y %H:%i:%S') AS requestDate, 
+	CONCAT(hemp_app.`name`,' - ',he_app.name) AS requestorName, 
+	wda.`status` AS status, 
+	CONCAT(`current_approval_level`,' of ',`approval_level`)  AS pendingApprovalLevel, 
+	f_get_npk_empname(wdad.`approver_employee_id`) AS pendingApproval, 
+	har.remark AS remark, 
+	wdad.`action_note` AS approvalNote, 
+	CONCAT(hemp_action.name, ' - ' ,he_action.name) AS actionByEmployeeName 
+FROM 
+	hr_employee he 
+	JOIN hr_employment hemp ON hemp.`employee_id` = he.id 
+	JOIN hr_assignment ha ON hemp.id = ha.`employment_id` AND CURRENT_DATE BETWEEN ha.start_date AND ha.end_date AND ha.`primary_flag` = TRUE
+	LEFT JOIN `hr_position` hp ON ha.`position_id` = hp.`id`
+	LEFT JOIN `hr_organization` ho ON ho.id = hp.`organization_id`
+	LEFT JOIN `hr_work_location` hwl ON hwl.id = ha.location_id
+	JOIN `hr_document_request` har ON har.`employment_id` = hemp.`id`
+	JOIN `wf_data_approval` wda ON wda.`object_ref_id` = har.id AND wda.`module` = 'HR Document'
+	LEFT JOIN `wf_data_approval_detail` wdad ON wdad.`data_approval_id` = wda.`id` AND wdad.`level` = wda.`current_approval_level`
+	LEFT JOIN hr_employee he_app ON wda.`emp_request` = he_app.`id`
+	LEFT JOIN `hr_employment` hemp_app ON he_app.id = hemp_app.`employee_id`
+	LEFT JOIN hr_employee he_action ON wdad.`action_by_employee_id` = he_action.`id`
+	LEFT JOIN hr_employment hemp_action ON he_action.id = hemp_action.`employee_id`
+ORDER BY hemp.name;
+]
+	at org.springframework.jdbc.support.SQLExceptionSubclassTranslator.doTranslate(SQLExceptionSubclassTranslator.java:103)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1548)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:677)
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:723)
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:748)
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:804)
+	at org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate.query(NamedParameterJdbcTemplate.java:218)
+	at org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate.queryForList(NamedParameterJdbcTemplate.java:312)
+	at com.example.mtf_report_amqp.service.reports.ReportJobDescRequest.generateReport(ReportJobDescRequest.java:87)
+	at com.example.mtf_report_amqp.service.ReportReceiver.receive(ReportReceiver.java:336)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.messaging.handler.invocation.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:169)
+	at org.springframework.amqp.rabbit.listener.adapter.KotlinAwareInvocableHandlerMethod.doInvoke(KotlinAwareInvocableHandlerMethod.java:45)
+	at org.springframework.messaging.handler.invocation.InvocableHandlerMethod.invoke(InvocableHandlerMethod.java:119)
+	at org.springframework.amqp.rabbit.listener.adapter.DelegatingInvocableHandler.invoke(DelegatingInvocableHandler.java:187)
+	at org.springframework.amqp.rabbit.listener.adapter.HandlerAdapter.invoke(HandlerAdapter.java:88)
+	at org.springframework.amqp.rabbit.listener.adapter.MessagingMessageListenerAdapter.invokeHandler(MessagingMessageListenerAdapter.java:278)
+	at org.springframework.amqp.rabbit.listener.adapter.MessagingMessageListenerAdapter.invokeHandlerAndProcessResult(MessagingMessageListenerAdapter.java:225)
+	at org.springframework.amqp.rabbit.listener.adapter.MessagingMessageListenerAdapter.onMessage(MessagingMessageListenerAdapter.java:149)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.doInvokeListener(AbstractMessageListenerContainer.java:1682)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.actualInvokeListener(AbstractMessageListenerContainer.java:1604)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.invokeListener(AbstractMessageListenerContainer.java:1592)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.doExecuteListener(AbstractMessageListenerContainer.java:1583)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.executeListenerAndHandleException(AbstractMessageListenerContainer.java:1528)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.lambda$executeListener$8(AbstractMessageListenerContainer.java:1506)
+	at io.micrometer.observation.Observation.observe(Observation.java:499)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.executeListener(AbstractMessageListenerContainer.java:1506)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer.doReceiveAndExecute(SimpleMessageListenerContainer.java:1082)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer.receiveAndExecute(SimpleMessageListenerContainer.java:1018)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer$AsyncMessageProcessingConsumer.mainLoop(SimpleMessageListenerContainer.java:1421)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer$AsyncMessageProcessingConsumer.run(SimpleMessageListenerContainer.java:1322)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.sql.SQLSyntaxErrorException: (conn=619) Unknown column 'hrct.description' in 'field list'
+	at org.mariadb.jdbc.export.ExceptionFactory.createException(ExceptionFactory.java:289)
+	at org.mariadb.jdbc.export.ExceptionFactory.create(ExceptionFactory.java:378)
+	at org.mariadb.jdbc.message.ClientMessage.readPacket(ClientMessage.java:172)
+	at org.mariadb.jdbc.client.impl.StandardClient.readPacket(StandardClient.java:915)
+	at org.mariadb.jdbc.client.impl.StandardClient.readResults(StandardClient.java:854)
+	at org.mariadb.jdbc.client.impl.StandardClient.readResponse(StandardClient.java:773)
+	at org.mariadb.jdbc.client.impl.StandardClient.execute(StandardClient.java:697)
+	at org.mariadb.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:93)
+	at org.mariadb.jdbc.ClientPreparedStatement.executeQuery(ClientPreparedStatement.java:296)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery(ProxyPreparedStatement.java:52)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeQuery(HikariProxyPreparedStatement.java)
+	at org.springframework.jdbc.core.JdbcTemplate$1.doInPreparedStatement(JdbcTemplate.java:732)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658)
+	... 30 more
